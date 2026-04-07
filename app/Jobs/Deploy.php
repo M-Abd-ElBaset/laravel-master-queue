@@ -27,14 +27,24 @@ class Deploy implements ShouldQueue
      */
     public function handle(): void
     {
-        Redis::funnel('deployments')
-            ->limit(5) //max 5 concurrent deployments
+        Redis::throttle('deployments')
+            ->allow(10) //allow 10 instances of this job to run every 60 seconds
+            ->every(60)
             ->block(10)
             ->then(function(){
                 info("Started deployment...");
                 sleep(5);
                 info("Deployment completed!");
             });
+
+        /*Redis::funnel('deployments')
+            ->limit(5) //max 5 concurrent deployments
+            ->block(10)
+            ->then(function(){
+                info("Started deployment...");
+                sleep(5);
+                info("Deployment completed!");
+            });*/
 
         // Cache::lock('deployments')->block(10, function(){
         //     info("Started deployment...");
