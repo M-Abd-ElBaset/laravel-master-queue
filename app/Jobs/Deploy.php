@@ -8,6 +8,7 @@ use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Redis;
 
 class Deploy implements ShouldQueue
 {
@@ -26,10 +27,19 @@ class Deploy implements ShouldQueue
      */
     public function handle(): void
     {
-        Cache::lock('deployments')->block(10, function(){
-            info("Started deployment...");
-            sleep(5);
-            info("Deployment completed!");
-        });
+        Redis::funnel('deployments')
+            ->limit(5) //max 5 concurrent deployments
+            ->block(10)
+            ->then(function(){
+                info("Started deployment...");
+                sleep(5);
+                info("Deployment completed!");
+            });
+
+        // Cache::lock('deployments')->block(10, function(){
+        //     info("Started deployment...");
+        //     sleep(5);
+        //     info("Deployment completed!");
+        // });
     }
 }
