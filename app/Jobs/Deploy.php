@@ -6,6 +6,7 @@ use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
+use Illuminate\Queue\Middleware\WithoutOverlapping;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Redis;
@@ -27,7 +28,7 @@ class Deploy implements ShouldQueue
      */
     public function handle(): void
     {
-        Redis::throttle('deployments')
+        /*Redis::throttle('deployments')
             ->allow(10) //allow 10 instances of this job to run every 60 seconds
             ->every(60)
             ->block(10)
@@ -35,7 +36,7 @@ class Deploy implements ShouldQueue
                 info("Started deployment...");
                 sleep(5);
                 info("Deployment completed!");
-            });
+            });*/
 
         /*Redis::funnel('deployments')
             ->limit(5) //max 5 concurrent deployments
@@ -51,5 +52,18 @@ class Deploy implements ShouldQueue
         //     sleep(5);
         //     info("Deployment completed!");
         // });
+
+        info("Started deployment...");
+        sleep(5);
+        info("Deployment completed!");
+    }
+
+    public function middleware()
+    {
+        return[
+            new WithoutOverlapping('deployments',10) 
+            // prevent multiple deployments at the same time, 
+            // wait for 10 seconds before releasing the job back to the queue if it fails to acquire the lock
+        ];
     }
 }
