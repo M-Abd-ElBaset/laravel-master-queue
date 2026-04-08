@@ -6,6 +6,7 @@ use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
+use Illuminate\Queue\Middleware\ThrottlesExceptions;
 use Illuminate\Queue\Middleware\WithoutOverlapping;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\Cache;
@@ -61,9 +62,13 @@ class Deploy implements ShouldQueue
     public function middleware()
     {
         return[
-            new WithoutOverlapping('deployments',10) 
+            new WithoutOverlapping('deployments',10),
             // prevent multiple deployments at the same time, 
             // wait for 10 seconds before releasing the job back to the queue if it fails to acquire the lock
+
+            new ThrottlesExceptions(10)
+            // throttle exceptions to prevent rapid retries,
+            // allow 10 attempts before blocking the job for a certain period
         ];
     }
 }
