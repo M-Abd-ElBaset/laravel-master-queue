@@ -39,7 +39,7 @@ return [
             'table' => 'jobs',
             'queue' => 'default',
             'retry_after' => 90,
-            'after_commit' => false,
+            'after_commit' => true, //dispatch jobs to queue after transaction commits, if set to false, jobs will be dispatched immediately, even if the transaction is rolled back later
         ],
 
         'beanstalkd' => [
